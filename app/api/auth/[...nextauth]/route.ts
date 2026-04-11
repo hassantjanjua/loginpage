@@ -8,32 +8,42 @@ const handler = NextAuth({
   providers: [
     CredentialsProvider({
       name: "Credentials",
+
       credentials: {
-        email: {},
-        password: {},
+        email: { label: "Email", type: "text" },
+        password: { label: "Password", type: "password" },
       },
 
       async authorize(credentials) {
-        await connectDB();
+        try {
+          await connectDB();
 
-        const user = await User.findOne({
-          email: credentials?.email,
-        });
+          const user = await User.findOne({
+            email: credentials?.email,
+          });
 
-        if (!user) {
-          throw new Error("User not found");
+          if (!user) {
+            throw new Error("User not found");
+          }
+
+          const isMatch = await bcrypt.compare(
+            credentials?.password || "",
+            user.password
+          );
+
+          if (!isMatch) {
+            throw new Error("Wrong password");
+          }
+
+          return {
+            id: user._id.toString(),
+            email: user.email,
+            name: user.name,
+          };
+        } catch (error) {
+          console.error("Auth Error:", error);
+          throw new Error("Authentication failed");
         }
-
-        const isMatch = await bcrypt.compare(
-          credentials!.password,
-          user.password
-        );
-
-        if (!isMatch) {
-          throw new Error("Wrong password");
-        }
-
-        return user;
       },
     }),
   ],
