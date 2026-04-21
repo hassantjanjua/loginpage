@@ -1,6 +1,6 @@
 import NextAuth from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { connectDB } from "@/app/lib/db";
+import connectDB from "@/app/lib/db";
 import User from "@/app/lib/models/user";
 import bcrypt from "bcryptjs";
 

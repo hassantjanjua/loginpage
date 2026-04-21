@@ -1,25 +1,56 @@
-import clientPromise from "@/app/lib/mongodb";
 import { NextResponse } from "next/server";
+import connectDB from "@/app/lib/db";
+import User from "@/app/lib/models/user";
+import bcrypt from "bcryptjs";
+import { generateOTP } from "@/app/lib/otp";
+import { sendOTPEmail } from "@/app/lib/mailer";
 
-export async function POST(request: Request) {
+export async function POST(req: Request) {
   try {
-    const { email, password } = await request.json();
+    await connectDB();
 
-    if (!email || !password) {
-      return NextResponse.json({ error: "Email and password required" }, { status: 400 });
+    const { email, password } = await req.json();
+
+    const cleanEmail = email.trim().toLowerCase();
+
+    const user = await User.findOne({ email: cleanEmail });
+
+    if (!user) {
+      return NextResponse.json(
+        { message: "Invalid credentials" },
+        { status: 401 }
+      );
     }
 
-    const client = await clientPromise;
-    const db = client.db();
+    const isMatch = await bcrypt.compare(password, user.password);
 
-    const user = await db.collection("users").findOne({ email });
+    if (!isMatch) {
+      return NextResponse.json(
+        { message: "Invalid credentials" },
+        { status: 401 }
+      );
+    }
 
-    if (!user) return NextResponse.json({ error: "User not found" }, { status: 404 });
-    if (user.password !== password) return NextResponse.json({ error: "Invalid password" }, { status: 401 });
+    // ✅ OTP GENERATE
+    const otp = generateOTP();
 
-    return NextResponse.json({ name: user.name, email: user.email });
+    // ✅ SAVE OTP
+    user.otp = otp;
+    user.otpExpiry = new Date(Date.now() + 5 * 60 * 1000); // 5 min
+    await user.save();
+
+    // ✅ SEND EMAIL
+    await sendOTPEmail(cleanEmail, otp);
+
+    return NextResponse.json({
+      message: "OTP sent to email",
+    });
+
   } catch (err) {
-    console.error(err);
-    return NextResponse.json({ error: "Server error" }, { status: 500 });
+    console.error("LOGIN ERROR:", err);
+    return NextResponse.json(
+      { message: "Server error" },
+      { status: 500 }
+    );
   }
 }

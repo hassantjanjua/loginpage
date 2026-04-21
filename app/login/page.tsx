@@ -1,13 +1,22 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 
 export default function LoginPage() {
   const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  // ✅ SAME ANIMATION STYLE AS REGISTER PAGE
+  const [animateIn, setAnimateIn] = useState(false);
+
+  useEffect(() => {
+    setAnimateIn(true);
+  }, []);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -22,22 +31,22 @@ export default function LoginPage() {
     try {
       const res = await fetch("/api/login", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+        },
         body: JSON.stringify({ email, password }),
       });
 
+      const data = await res.json();
+
       if (!res.ok) {
-        const text = await res.text();
-        alert("Login failed: " + text);
-        setLoading(false);
+        alert(data.message || "Login failed");
         return;
       }
 
-      await res.json();
-      alert("Login successful ✅");
+      alert("OTP sent to your email 📧");
 
-      router.push("/dashboard");
-
+      router.push(`/otp?email=${encodeURIComponent(email)}`);
     } catch (error) {
       console.error(error);
       alert("Something went wrong!");
@@ -47,80 +56,106 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden text-white">
 
-      {/* Background glow circles */}
+      {/* Background glow */}
       <div className="absolute w-96 h-96 bg-blue-500 rounded-full opacity-20 blur-3xl animate-pulseSlow top-[-100px] left-[-100px]"></div>
       <div className="absolute w-72 h-72 bg-purple-500 rounded-full opacity-15 blur-3xl animate-pulseSlow bottom-[-50px] right-[-50px]"></div>
 
-      {/* Center Card */}
-      <div className="w-[420px] rounded-3xl bg-white/10 backdrop-blur-xl border border-white/20 shadow-[0_20px_60px_rgba(0,0,0,0.5)] p-12 text-white transform transition-all animate-fadeIn">
+      {/* Card with REGISTER STYLE ANIMATION */}
+      <form
+        onSubmit={handleLogin}
+        className={`w-[380px] p-8 rounded-3xl bg-white/10 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.5)] text-center relative transition-all duration-700 ${
+          animateIn ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
+        }`}
+      >
 
-        <h2 className="text-3xl font-bold mb-8 text-center animate-fadeIn delay-100">
+        <h1 className="text-3xl font-bold mb-2 animate-fadeIn">
           Welcome Back
-        </h2>
+        </h1>
 
-        <form className="flex flex-col gap-5" onSubmit={handleLogin}>
-          <input
-            type="email"
-            placeholder="Email"
-            className="bg-white/20 border border-white/20 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 text-white animate-fadeIn delay-200 hover:scale-[1.03] transition-all"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-          />
+        <p className="text-gray-300 text-sm mb-6 animate-fadeIn delay-200">
+          Login to continue to your dashboard
+        </p>
+
+        {/* Email */}
+        <input
+          type="email"
+          placeholder="Email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="w-full p-3 mb-3 rounded-xl bg-white/20 border border-white/20 text-white outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 animate-fadeIn delay-300"
+        />
+
+        {/* PASSWORD */}
+        <div className="relative mb-4 animate-fadeIn delay-400">
 
           <input
-            type="password"
+            type={showPassword ? "text" : "password"}
             placeholder="Password"
-            className="bg-white/20 border border-white/20 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 text-white animate-fadeIn delay-300 hover:scale-[1.03] transition-all"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            className="w-full p-3 rounded-xl bg-white/20 border border-white/20 text-white outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 pr-16"
           />
 
           <button
-            type="submit"
-            disabled={loading}
-            className="bg-blue-600 py-3 rounded-xl font-semibold hover:bg-blue-700 transition-all duration-300 hover:scale-[1.03] animate-fadeIn delay-400"
+            type="button"
+            onClick={() => setShowPassword(!showPassword)}
+            className="absolute right-3 top-1/2 -translate-y-1/2 text-xs text-gray-300"
           >
-            {loading ? "Logging in..." : "Login"}
+            {showPassword ? "hide" : "show"}
           </button>
-        </form>
 
-        <div className="flex justify-between items-center mt-6 text-sm text-gray-300 animate-fadeIn delay-400">
-          <span
-            className="cursor-pointer hover:underline"
-            onClick={() => router.push("/forgot-password")}
-          >
-            Forgot password?
-          </span>
+        </div>
 
+        {/* Button */}
+        <button
+          type="submit"
+          disabled={loading}
+          className="w-full bg-blue-600 py-3 rounded-xl font-semibold hover:bg-blue-700 transition-all hover:scale-[1.03] animate-fadeIn delay-500"
+        >
+          {loading ? "Logging in..." : "Login"}
+        </button>
+
+        {/* Footer */}
+        <p className="mt-5 text-sm text-gray-400 animate-fadeIn delay-500">
+          Don’t have an account?{" "}
           <span
-            className="cursor-pointer text-blue-400 hover:underline"
             onClick={() => router.push("/register")}
+            className="text-blue-400 cursor-pointer hover:underline"
           >
             Sign up
           </span>
-        </div>
-      </div>
+        </p>
 
-      {/* Animations */}
+      </form>
+
+      {/* SAME ANIMATIONS AS REGISTER */}
       <style jsx>{`
         @keyframes fadeIn {
           0% { opacity: 0; transform: translateY(10px); }
           100% { opacity: 1; transform: translateY(0); }
         }
-        .animate-fadeIn { animation: fadeIn 0.8s forwards; }
-        .delay-100 { animation-delay: 0.1s; }
+
+        .animate-fadeIn {
+          animation: fadeIn 0.8s forwards;
+        }
+
         .delay-200 { animation-delay: 0.2s; }
         .delay-300 { animation-delay: 0.3s; }
         .delay-400 { animation-delay: 0.4s; }
+        .delay-500 { animation-delay: 0.5s; }
 
         @keyframes pulseSlow {
           0%, 100% { transform: scale(1); opacity: 0.2; }
           50% { transform: scale(1.1); opacity: 0.25; }
         }
-        .animate-pulseSlow { animation: pulseSlow 3s infinite; }
+
+        .animate-pulseSlow {
+          animation: pulseSlow 3s infinite;
+        }
       `}</style>
+
     </div>
   );
 }

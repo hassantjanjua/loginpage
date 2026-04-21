@@ -10,8 +10,12 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
+  // ✅ ADDED ONLY THIS
+  const [showPassword, setShowPassword] = useState(false);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
     if (!username || !email || !password) {
       alert("Please fill all fields!");
       return;
@@ -29,12 +33,8 @@ export default function LoginPage() {
       const data = await res.json();
 
       if (res.ok) {
-        if (data.name !== username) {
-          alert("Username does not match registered account!");
-          setLoading(false);
-          return;
-        }
-        router.push("/dashboard");
+        alert("OTP sent to your email 📧");
+        router.push(`/otp?email=${encodeURIComponent(email)}`);
       } else {
         alert(data.error || "Login failed");
       }
@@ -61,8 +61,6 @@ export default function LoginPage() {
           <p className="text-sm text-center opacity-80 max-w-xs animate-fadeIn delay-200">
             Enter your details and start your journey with us.
           </p>
-          <div className="absolute w-72 h-72 bg-blue-400 opacity-20 rounded-full blur-3xl top-[-50px] left-[-50px] animate-pulseSlow"></div>
-          <div className="absolute right-[-90px] top-0 w-[180px] h-full bg-gray-900 rounded-l-full"></div>
         </div>
 
         {/* RIGHT SIDE */}
@@ -70,24 +68,63 @@ export default function LoginPage() {
           <h2 className="text-3xl font-bold mb-8 animate-fadeIn">Sign In</h2>
 
           <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
-            <input type="text" placeholder="Username" value={username} onChange={e => setUsername(e.target.value)}
-              className="bg-white/20 border border-white/20 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 text-white animate-fadeIn delay-100 hover:scale-[1.03] transition-all" />
+            <input
+              type="text"
+              placeholder="Username"
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
+              className="bg-white/20 border border-white/20 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 text-white animate-fadeIn delay-100 hover:scale-[1.03] transition-all"
+            />
 
-            <input type="email" placeholder="Email" value={email} onChange={e => setEmail(e.target.value)}
-              className="bg-white/20 border border-white/20 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 text-white animate-fadeIn delay-200 hover:scale-[1.03] transition-all" />
+            <input
+              type="email"
+              placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              className="bg-white/20 border border-white/20 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 text-white animate-fadeIn delay-200 hover:scale-[1.03] transition-all"
+            />
 
-            <input type="password" placeholder="Password" value={password} onChange={e => setPassword(e.target.value)}
-              className="bg-white/20 border border-white/20 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 text-white animate-fadeIn delay-300 hover:scale-[1.03] transition-all" />
+            {/* PASSWORD WITH TOGGLE */}
+            <div className="relative animate-fadeIn delay-300">
+              <input
+                type={showPassword ? "text" : "password"}
+                placeholder="Password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full bg-white/20 border border-white/20 rounded-xl px-4 py-3 pr-12 outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 text-white hover:scale-[1.03] transition-all"
+              />
 
-            <button type="submit" disabled={loading} 
-              className="bg-blue-600 py-3 rounded-xl font-semibold hover:bg-blue-700 transition-all duration-300 hover:scale-[1.03] animate-fadeIn delay-400">
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-white transition"
+              >
+                {showPassword ? "🙈" : "👁️"}
+              </button>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="bg-blue-600 py-3 rounded-xl font-semibold hover:bg-blue-700 transition-all duration-300 hover:scale-[1.03] animate-fadeIn delay-400"
+            >
               {loading ? "Signing in..." : "Sign In"}
             </button>
           </form>
 
           <div className="flex justify-between items-center mt-6 text-sm text-gray-300 animate-fadeIn delay-500">
-            <span className="cursor-pointer hover:underline" onClick={() => router.push("/forgot-password")}>Forgot password?</span>
-            <span className="cursor-pointer text-blue-400 hover:underline" onClick={() => router.push("/register")}>Sign up</span>
+            <span
+              className="cursor-pointer hover:underline"
+              onClick={() => router.push("/forgot-password")}
+            >
+              Forgot password?
+            </span>
+            <span
+              className="cursor-pointer text-blue-400 hover:underline"
+              onClick={() => router.push("/register")}
+            >
+              Sign up
+            </span>
           </div>
         </div>
       </div>
@@ -98,6 +135,7 @@ export default function LoginPage() {
           0% { opacity: 0; transform: translateY(10px); }
           100% { opacity: 1; transform: translateY(0); }
         }
+
         .animate-fadeIn { animation: fadeIn 0.8s forwards; }
         .delay-100 { animation-delay: 0.1s; }
         .delay-200 { animation-delay: 0.2s; }
@@ -109,7 +147,10 @@ export default function LoginPage() {
           0%, 100% { transform: scale(1); opacity: 0.2; }
           50% { transform: scale(1.1); opacity: 0.25; }
         }
-        .animate-pulseSlow { animation: pulseSlow 3s infinite; }
+
+        .animate-pulseSlow {
+          animation: pulseSlow 3s infinite;
+        }
       `}</style>
     </div>
   );
