@@ -6,13 +6,14 @@ import { useRouter, useSearchParams } from "next/navigation";
 export default function OTPPage() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const email = searchParams.get("email");
+
+  // ✅ FIX: prevent prerender crash
+  const email = searchParams?.get("email") || "";
 
   const [otp, setOtp] = useState("");
   const [loading, setLoading] = useState(false);
   const [resending, setResending] = useState(false);
 
-  // ✅ SAME ANIMATION AS LOGIN & REGISTER
   const [animateIn, setAnimateIn] = useState(false);
 
   useEffect(() => {
@@ -22,6 +23,12 @@ export default function OTPPage() {
   const handleVerify = async () => {
     if (!otp) {
       alert("Please enter OTP!");
+      return;
+    }
+
+    if (!email) {
+      alert("Email missing. Please login again.");
+      router.push("/login");
       return;
     }
 
@@ -53,6 +60,8 @@ export default function OTPPage() {
   };
 
   const handleResend = async () => {
+    if (!email) return;
+
     setResending(true);
 
     try {
@@ -80,23 +89,23 @@ export default function OTPPage() {
       <div className="absolute w-96 h-96 bg-blue-500 rounded-full opacity-20 blur-3xl animate-pulseSlow top-[-100px] left-[-100px]"></div>
       <div className="absolute w-72 h-72 bg-purple-500 rounded-full opacity-15 blur-3xl animate-pulseSlow bottom-[-50px] right-[-50px]"></div>
 
-      {/* CARD (same animation style as login/register) */}
+      {/* CARD */}
       <div
         className={`w-[380px] p-8 rounded-3xl bg-white/10 backdrop-blur-xl shadow-[0_20px_60px_rgba(0,0,0,0.5)] text-center relative transition-all duration-700 ${
           animateIn ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10"
         }`}
       >
-
         <h2 className="text-3xl font-bold mb-2 animate-fadeIn">
           Enter OTP
         </h2>
 
         <p className="text-gray-300 text-sm mb-6 animate-fadeIn delay-200">
           We’ve sent a code to{" "}
-          <span className="text-blue-400">{email}</span>
+          <span className="text-blue-400">
+            {email || "your email"}
+          </span>
         </p>
 
-        {/* OTP INPUT */}
         <input
           type="text"
           placeholder="6-digit OTP"
@@ -105,7 +114,6 @@ export default function OTPPage() {
           className="w-full p-3 rounded-xl bg-white/20 border border-white/20 text-center tracking-widest text-lg outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 animate-fadeIn delay-300"
         />
 
-        {/* VERIFY BUTTON */}
         <button
           onClick={handleVerify}
           disabled={loading}
@@ -114,7 +122,6 @@ export default function OTPPage() {
           {loading ? "Verifying..." : "Verify OTP"}
         </button>
 
-        {/* RESEND BUTTON */}
         <button
           onClick={handleResend}
           disabled={resending}
@@ -123,17 +130,15 @@ export default function OTPPage() {
           {resending ? "Resending..." : "Resend OTP"}
         </button>
 
-        {/* BACK */}
         <p
           onClick={() => router.push("/login")}
           className="mt-5 text-sm text-gray-400 cursor-pointer hover:text-white transition"
         >
           Back to login
         </p>
-
       </div>
 
-      {/* SAME ANIMATIONS SYSTEM */}
+      {/* Animations */}
       <style jsx>{`
         @keyframes fadeIn {
           0% { opacity: 0; transform: translateY(10px); }
@@ -158,7 +163,6 @@ export default function OTPPage() {
           animation: pulseSlow 3s infinite;
         }
       `}</style>
-
     </div>
   );
 }
