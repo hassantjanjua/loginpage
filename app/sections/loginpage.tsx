@@ -10,7 +10,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
 
-  // ✅ ADDED ONLY THIS
+  // ADDED ONLY THIS
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,27 +47,34 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden">
+    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden px-4">
 
       {/* Background glow circles */}
       <div className="absolute w-96 h-96 bg-blue-500 rounded-full opacity-20 blur-3xl animate-pulseSlow top-[-100px] left-[-100px]"></div>
       <div className="absolute w-72 h-72 bg-purple-500 rounded-full opacity-15 blur-3xl animate-pulseSlow bottom-[-50px] right-[-50px]"></div>
 
-      <div className="flex w-[950px] h-[540px] rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-lg relative">
+      {/* CARD */}
+      <div className="flex flex-col md:flex-row w-full max-w-[950px] h-auto md:h-[540px] rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-lg relative">
 
         {/* LEFT SIDE */}
-        <div className="w-1/2 relative bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex flex-col justify-center items-center p-12">
-          <h1 className="text-5xl font-extrabold mb-4 tracking-wide animate-fadeIn">Welcome</h1>
+        <div className="w-full md:w-1/2 relative bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex flex-col justify-center items-center p-8 md:p-12">
+          <h1 className="text-4xl md:text-5xl font-extrabold mb-4 tracking-wide animate-fadeIn text-center">
+            Welcome
+          </h1>
           <p className="text-sm text-center opacity-80 max-w-xs animate-fadeIn delay-200">
             Enter your details and start your journey with us.
           </p>
         </div>
 
         {/* RIGHT SIDE */}
-        <div className="w-1/2 bg-white/10 backdrop-blur-xl flex flex-col justify-center p-12 text-white relative">
-          <h2 className="text-3xl font-bold mb-8 animate-fadeIn">Sign In</h2>
+        <div className="w-full md:w-1/2 bg-white/10 backdrop-blur-xl flex flex-col justify-center p-6 md:p-12 text-white relative">
+
+          <h2 className="text-2xl md:text-3xl font-bold mb-8 animate-fadeIn text-center md:text-left">
+            Sign In
+          </h2>
 
           <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+
             <input
               type="text"
               placeholder="Username"
@@ -84,8 +91,9 @@ export default function LoginPage() {
               className="bg-white/20 border border-white/20 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 text-white animate-fadeIn delay-200 hover:scale-[1.03] transition-all"
             />
 
-            {/* PASSWORD WITH TOGGLE */}
+            {/* PASSWORD */}
             <div className="relative animate-fadeIn delay-300">
+
               <input
                 type={showPassword ? "text" : "password"}
                 placeholder="Password"
@@ -97,7 +105,7 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-white transition"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-white transition text-sm"
               >
                 {showPassword ? "🙈" : "👁️"}
               </button>
@@ -110,6 +118,7 @@ export default function LoginPage() {
             >
               {loading ? "Signing in..." : "Sign In"}
             </button>
+
           </form>
 
           <div className="flex justify-between items-center mt-6 text-sm text-gray-300 animate-fadeIn delay-500">
@@ -126,10 +135,11 @@ export default function LoginPage() {
               Sign up
             </span>
           </div>
+
         </div>
       </div>
 
-      {/* Animations */}
+      {/* ANIMATIONS */}
       <style jsx>{`
         @keyframes fadeIn {
           0% { opacity: 0; transform: translateY(10px); }
@@ -152,6 +162,7 @@ export default function LoginPage() {
           animation: pulseSlow 3s infinite;
         }
       `}</style>
+
     </div>
   );
 }
