@@ -25,17 +25,11 @@ export default async function connectDB(): Promise<Mongoose> {
 
   if (!cached.promise) {
     cached.promise = mongoose.connect(MONGO_URI, {
-      dbName: "messages",
-      serverSelectionTimeoutMS: 5000, // ⚡ FIX
+      dbName: "blogcms",
     });
   }
 
-  try {
-    cached.conn = await cached.promise;
-  } catch (error) {
-    cached.promise = null;
-    throw error;
-  }
+  cached.conn = await cached.promise;
 
   global.mongoose = cached;
 

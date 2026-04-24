@@ -2,15 +2,15 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { motion } from "framer-motion";
 
 export default function LoginPage() {
   const router = useRouter();
+
   const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
-
-  // ADDED ONLY THIS
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -39,97 +39,128 @@ export default function LoginPage() {
         alert(data.error || "Login failed");
       }
     } catch (err) {
-      console.error(err);
-      alert("Something went wrong. Try again!");
+      alert("Something went wrong");
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 relative overflow-hidden px-4">
+    <div className="relative min-h-screen flex items-center justify-center bg-[#05060a] text-white overflow-hidden px-4">
 
-      {/* Background glow circles */}
-      <div className="absolute w-96 h-96 bg-blue-500 rounded-full opacity-20 blur-3xl animate-pulseSlow top-[-100px] left-[-100px]"></div>
-      <div className="absolute w-72 h-72 bg-purple-500 rounded-full opacity-15 blur-3xl animate-pulseSlow bottom-[-50px] right-[-50px]"></div>
+      {/* 🌌 Background Blobs */}
+      <motion.div
+        animate={{ x: [0, 40, 0], y: [0, 30, 0] }}
+        transition={{ duration: 12, repeat: Infinity }}
+        className="absolute w-[400px] h-[400px] bg-purple-600 blur-[160px] opacity-20 rounded-full top-[-120px] left-[-120px]"
+      />
+
+      <motion.div
+        animate={{ x: [0, -30, 0], y: [0, -20, 0] }}
+        transition={{ duration: 15, repeat: Infinity }}
+        className="absolute w-[350px] h-[350px] bg-purple-600 blur-[160px] opacity-15 rounded-full bottom-[-120px] right-[-120px]"
+      />
 
       {/* CARD */}
-      <div className="flex flex-col md:flex-row w-full max-w-[950px] h-auto md:h-[540px] rounded-3xl overflow-hidden shadow-[0_20px_60px_rgba(0,0,0,0.5)] backdrop-blur-lg relative">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.9 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ type: "spring", stiffness: 80 }}
+        className="flex flex-col md:flex-row w-full max-w-[950px] rounded-3xl overflow-hidden border border-white/10 bg-white/5 backdrop-blur-2xl shadow-2xl"
+      >
 
-        {/* LEFT SIDE */}
-        <div className="w-full md:w-1/2 relative bg-gradient-to-br from-blue-600 to-indigo-700 text-white flex flex-col justify-center items-center p-8 md:p-12">
-          <h1 className="text-4xl md:text-5xl font-extrabold mb-4 tracking-wide animate-fadeIn text-center">
-            Welcome
-          </h1>
-          <p className="text-sm text-center opacity-80 max-w-xs animate-fadeIn delay-200">
-            Enter your details and start your journey with us.
-          </p>
+        {/* LEFT (UPDATED COLOR MATCH) */}
+        <div className="w-full md:w-1/2 flex flex-col justify-center items-center p-10 bg-gradient-to-br from-purple-600 to-purple-700">
+
+          <motion.h1
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="text-4xl font-extrabold mb-3"
+          >
+            Welcome Back
+          </motion.h1>
+
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ delay: 0.2 }}
+            className="text-sm text-center text-white/80 max-w-xs"
+          >
+            Login to continue your journey with your dashboard CMS 🚀
+          </motion.p>
         </div>
 
-        {/* RIGHT SIDE */}
-        <div className="w-full md:w-1/2 bg-white/10 backdrop-blur-xl flex flex-col justify-center p-6 md:p-12 text-white relative">
+        {/* RIGHT */}
+        <div className="w-full md:w-1/2 p-8 md:p-12">
 
-          <h2 className="text-2xl md:text-3xl font-bold mb-8 animate-fadeIn text-center md:text-left">
+          <motion.h2
+            initial={{ opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            className="text-2xl font-bold mb-8"
+          >
             Sign In
-          </h2>
+          </motion.h2>
 
-          <form className="flex flex-col gap-5" onSubmit={handleSubmit}>
+          <form onSubmit={handleSubmit} className="flex flex-col gap-5">
 
-            <input
-              type="text"
+            <motion.input
+              whileFocus={{ scale: 1.02 }}
+              className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-purple-500"
               placeholder="Username"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              className="bg-white/20 border border-white/20 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 text-white animate-fadeIn delay-100 hover:scale-[1.03] transition-all"
             />
 
-            <input
-              type="email"
+            <motion.input
+              whileFocus={{ scale: 1.02 }}
+              className="bg-white/5 border border-white/10 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-purple-500"
               placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="bg-white/20 border border-white/20 rounded-xl px-4 py-3 outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 text-white animate-fadeIn delay-200 hover:scale-[1.03] transition-all"
             />
 
-            {/* PASSWORD */}
-            <div className="relative animate-fadeIn delay-300">
+            <div className="relative">
 
-              <input
+              <motion.input
+                whileFocus={{ scale: 1.02 }}
                 type={showPassword ? "text" : "password"}
+                className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 pr-12 outline-none focus:ring-2 focus:ring-purple-500"
                 placeholder="Password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                className="w-full bg-white/20 border border-white/20 rounded-xl px-4 py-3 pr-12 outline-none focus:ring-2 focus:ring-blue-400 placeholder-gray-300 text-white hover:scale-[1.03] transition-all"
               />
 
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-300 hover:text-white transition text-sm"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-sm text-gray-400 hover:text-white"
               >
                 {showPassword ? "🙈" : "👁️"}
               </button>
             </div>
 
-            <button
-              type="submit"
+            {/* BUTTON (same theme match already perfect) */}
+            <motion.button
+              whileHover={{ scale: 1.05 }}
+              whileTap={{ scale: 0.95 }}
               disabled={loading}
-              className="bg-blue-600 py-3 rounded-xl font-semibold hover:bg-blue-700 transition-all duration-300 hover:scale-[1.03] animate-fadeIn delay-400"
+              className="bg-purple-600 py-3 rounded-xl font-semibold transition"
             >
               {loading ? "Signing in..." : "Sign In"}
-            </button>
+            </motion.button>
 
           </form>
 
-          <div className="flex justify-between items-center mt-6 text-sm text-gray-300 animate-fadeIn delay-500">
+          <div className="flex justify-between mt-6 text-sm text-gray-400">
             <span
-              className="cursor-pointer hover:underline"
+              className="hover:text-white cursor-pointer"
               onClick={() => router.push("/forgot-password")}
             >
               Forgot password?
             </span>
+
             <span
-              className="cursor-pointer text-blue-400 hover:underline"
+              className="text-purple-400 hover:text-purple-300 cursor-pointer"
               onClick={() => router.push("/register")}
             >
               Sign up
@@ -137,32 +168,7 @@ export default function LoginPage() {
           </div>
 
         </div>
-      </div>
-
-      {/* ANIMATIONS */}
-      <style jsx>{`
-        @keyframes fadeIn {
-          0% { opacity: 0; transform: translateY(10px); }
-          100% { opacity: 1; transform: translateY(0); }
-        }
-
-        .animate-fadeIn { animation: fadeIn 0.8s forwards; }
-        .delay-100 { animation-delay: 0.1s; }
-        .delay-200 { animation-delay: 0.2s; }
-        .delay-300 { animation-delay: 0.3s; }
-        .delay-400 { animation-delay: 0.4s; }
-        .delay-500 { animation-delay: 0.5s; }
-
-        @keyframes pulseSlow {
-          0%, 100% { transform: scale(1); opacity: 0.2; }
-          50% { transform: scale(1.1); opacity: 0.25; }
-        }
-
-        .animate-pulseSlow {
-          animation: pulseSlow 3s infinite;
-        }
-      `}</style>
-
+      </motion.div>
     </div>
   );
 }
