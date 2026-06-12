@@ -7,6 +7,7 @@ type Post = {
   _id: string;
   title: string;
   content: string;
+  imageUrl?: string;
 };
 
 export default function BlogPage() {
@@ -100,6 +101,13 @@ export default function BlogPage() {
               transition={{ delay: i * 0.05 }}
               className="bg-white/5 border border-white/10 rounded-3xl p-6 backdrop-blur-xl hover:border-white/20 transition-all"
             >
+              {post.imageUrl && (
+                <img
+                  src={post.imageUrl}
+                  alt={post.title}
+                  className="w-full max-h-64 object-cover rounded-2xl mb-4 border border-white/10"
+                />
+              )}
               <span className="text-xs text-purple-400 font-medium mb-1 block">
                 Post #{i + 1}
               </span>
